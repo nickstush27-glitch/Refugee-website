@@ -1,0 +1,369 @@
+<!-- ...existing code... -->
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- meta[name=theme-color] is not supported by Firefox, Firefox for Android, and Opera; keep it commented out to avoid linter errors while retaining a reference for Chromium-based browsers -->
+    <!-- <meta name="theme-color" content="#0d9488"> -->
+    <!-- Use msapplication-TileColor as a cross-platform fallback for some platforms (e.g., Windows tiles) -->
+    <meta name="msapplication-TileColor" content="#0d9488">
+    <meta name="description" content="Digital lifeline for refugees in Kenya - Find shelter, food, healthcare, and legal aid safely and privately">
+    <title>MsaadaConnect - Safe Help for Refugees</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <!-- Apple touch icon for iOS / Safari home screen -->
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Feather Icons (single include) -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Tailwind Config for Custom Colors -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            300: '#5eead4',
+                            400: '#2dd4bf',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        },
+                        secondary: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            200: '#fed7aa',
+                            300: '#fdba74',
+                            400: '#fb923c',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c',
+                            800: '#9a3412',
+                            900: '#7c2d12',
+                        },
+                        emergency: {
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Prevent pull-to-refresh on mobile for app-like feel */
+        body {
+            overscroll-behavior-y: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* Hide scrollbar but keep functionality */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+        }
+        /* Apply Firefox-only scrollbar-width when supported */
+        @supports (scrollbar-width: none) {
+            .no-scrollbar {
+                scrollbar-width: none;
+            }
+        }
+        
+        /* RTL Support for Arabic */
+        [dir="rtl"] .rtl-flip {
+            transform: scaleX(-1);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased safe-area-pb">
+
+    <!-- Offline Indicator -->
+    <offline-indicator></offline-indicator>
+    
+    <!-- Safety Shield (Privacy Mode) -->
+    <safety-shield></safety-shield>
+    
+    <!-- Language Selector Modal -->
+    <language-selector></language-selector>
+    
+    <!-- Main App Container -->
+    <div id="app" class="min-h-screen flex flex-col pb-20">
+        
+        <!-- Header -->
+        <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between px-4 h-16">
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 bg-primary-600 rounded-xl flex items-center justify-center shadow-lg shadow-primary-600/20">
+                        <i data-feather="shield" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg leading-tight text-slate-900" data-i18n="app.name">MsaadaConnect</h1>
+                        <p class="text-xs text-slate-500" data-i18n="app.tagline">Safe Help in Kenya</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleLanguageModal()" class="p-2 rounded-full hover:bg-slate-100 transition-colors" aria-label="Change Language">
+                        <i data-feather="globe" class="w-5 h-5 text-slate-600"></i>
+                    </button>
+                    <button onclick="toggleSafetyMode()" class="p-2 rounded-full hover:bg-slate-100 transition-colors" aria-label="Privacy Mode">
+                        <i data-feather="eye-off" class="w-5 h-5 text-slate-600"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Emergency Banner -->
+        <div class="bg-emergency-600 text-white px-4 py-3 shadow-lg">
+            <div class="flex items-center justify-between max-w-lg mx-auto">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center animate-pulse-slow">
+                        <i data-feather="phone-call" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-sm" data-i18n="emergency.title">Emergency Help</p>
+                        <p class="text-xs text-white/90" data-i18n="emergency.subtitle">24/7 Free Support</p>
+                    </div>
+                </div>
+                <a href="tel:999" class="bg-white text-emergency-600 px-4 py-2 rounded-lg font-bold text-sm shadow-md active:scale-95 transition-transform">
+                    <span data-i18n="emergency.call">Call Now</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <main id="main-content" class="flex-1 overflow-y-auto no-scrollbar">
+            
+            <!-- Home View -->
+            <div id="view-home" class="view-section space-y-6 p-4">
+                
+                <!-- Quick Actions Grid -->
+                <section>
+                    <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3" data-i18n="home.quickhelp">Immediate Help</h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <a href="#shelter" class="group bg-white p-4 rounded-2xl shadow-sm border border-slate-200 hover:border-primary-500 hover:shadow-md transition-all active:scale-95">
+                            <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center mb-3 group-hover:bg-primary-100 transition-colors">
+                                <i data-feather="home" class="w-6 h-6 text-primary-600"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mb-1" data-i18n="category.shelter">Shelter</h3>
+                            <p class="text-xs text-slate-500" data-i18n="category.shelter.desc">Safe places to stay</p>
+                        </a>
+                        
+                        <a href="#food" class="group bg-white p-4 rounded-2xl shadow-sm border border-slate-200 hover:border-secondary-500 hover:shadow-md transition-all active:scale-95">
+                            <div class="w-12 h-12 bg-orange-50 rounded-xl flex items-center justify-center mb-3 group-hover:bg-secondary-100 transition-colors">
+                                <i data-feather="coffee" class="w-6 h-6 text-secondary-600"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mb-1" data-i18n="category.food">Food & Water</h3>
+                            <p class="text-xs text-slate-500" data-i18n="category.food.desc">Meals & supplies</p>
+                        </a>
+                        
+                        <a href="#medical" class="group bg-white p-4 rounded-2xl shadow-sm border border-slate-200 hover:border-red-500 hover:shadow-md transition-all active:scale-95">
+                            <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center mb-3 group-hover:bg-red-100 transition-colors">
+                                <i data-feather="heart-pulse" class="w-6 h-6 text-red-600"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mb-1" data-i18n="category.medical">Healthcare</h3>
+                            <p class="text-xs text-slate-500" data-i18n="category.medical.desc">Medical aid</p>
+                        </a>
+                        
+                        <a href="#legal" class="group bg-white p-4 rounded-2xl shadow-sm border border-slate-200 hover:border-indigo-500 hover:shadow-md transition-all active:scale-95">
+                            <div class="w-12 h-12 bg-indigo-50 rounded-xl flex items-center justify-center mb-3 group-hover:bg-indigo-100 transition-colors">
+                                <i data-feather="file-text" class="w-6 h-6 text-indigo-600"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mb-1" data-i18n="category.legal">Legal Aid</h3>
+                            <p class="text-xs text-slate-500" data-i18n="category.legal.desc">Papers & rights</p>
+                        </a>
+                    </div>
+                </section>
+
+                <!-- Mental Health CTA -->
+                <section class="bg-gradient-to-br from-primary-600 to-primary-700 rounded-2xl p-5 text-white shadow-lg shadow-primary-600/20 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-10 -mt-10 blur-2xl"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+                                <i data-feather="smile" class="w-5 h-5"></i>
+                            </div>
+                            <span class="bg-white/20 px-2 py-1 rounded text-xs font-medium" data-i18n="mental.badge">Confidential</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-1" data-i18n="mental.title">Feeling Overwhelmed?</h3>
+                        <p class="text-primary-100 text-sm mb-4" data-i18n="mental.desc">Free, private support available now. No registration needed.</p>
+                        <a href="#mental" class="inline-flex items-center gap-2 bg-white text-primary-700 px-4 py-2 rounded-lg font-semibold text-sm shadow-md active:scale-95 transition-transform">
+                            <span data-i18n="mental.cta">Get Support</span>
+                            <i data-feather="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </section>
+
+                <!-- Nearby Resources -->
+                <section>
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider" data-i18n="home.nearby">Nearby Help</h2>
+                        <button onclick="refreshLocation()" class="text-primary-600 text-sm font-medium flex items-center gap-1">
+                            <i data-feather="map-pin" class="w-4 h-4"></i>
+                            <span data-i18n="action.update">Update</span>
+                        </button>
+                    </div>
+                    
+                    <div id="nearby-resources" class="space-y-3">
+                        <!-- Populated by JS -->
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                            <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center animate-pulse">
+                                <i data-feather="map-pin" class="w-5 h-5 text-slate-400"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="h-4 bg-slate-200 rounded w-3/4 mb-2 animate-pulse"></div>
+                                <div class="h-3 bg-slate-200 rounded w-1/2 animate-pulse"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Guides & Documentation -->
+                <section>
+                    <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3" data-i18n="home.guides">Step-by-Step Guides</h2>
+                    <div class="space-y-2">
+                        <a href="#guide-registration" class="flex items-center gap-4 bg-white p-4 rounded-xl border border-slate-200 hover:border-primary-500 transition-colors">
+                            <div class="w-10 h-10 bg-primary-50 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="font-bold text-primary-600">1</span>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-slate-900 text-sm" data-i18n="guide.registration">Register with UNHCR</h4>
+                                <p class="text-xs text-slate-500 mt-0.5" data-i18n="guide.registration.desc">Protection and assistance</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-5 h-5 text-slate-400"></i>
+                        </a>
+                        
+                        <a href="#guide-documents" class="flex items-center gap-4 bg-white p-4 rounded-xl border border-slate-200 hover:border-primary-500 transition-colors">
+                            <div class="w-10 h-10 bg-primary-50 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="font-bold text-primary-600">2</span>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-slate-900 text-sm" data-i18n="guide.documents">Get Your Documents</h4>
+                                <p class="text-xs text-slate-500 mt-0.5" data-i18n="guide.documents.desc">ID and refugee status</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-5 h-5 text-slate-400"></i>
+                        </a>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Resources List View (Hidden by default) -->
+            <div id="view-resources" class="view-section hidden p-4 space-y-4">
+                <div class="flex items-center gap-3 mb-4">
+                    <button type="button" onclick="showView('home')" class="p-2 rounded-full hover:bg-slate-100" aria-label="Back to home">
+                        <i data-feather="arrow-left" class="w-5 h-5"></i>
+                        <span class="sr-only">Back</span>
+                    </button>
+                    <h2 class="font-bold text-xl" id="resource-category-title">Resources</h2>
+                </div>
+                <div id="resources-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Mental Health View -->
+            <div id="view-mental" class="view-section hidden p-4 space-y-4">
+                <div class="flex items-center gap-3 mb-2">
+                    <button type="button" onclick="showView('home')" class="p-2 rounded-full hover:bg-slate-100" aria-label="Back to home">
+                        <i data-feather="arrow-left" class="w-5 h-5"></i>
+                        <span class="sr-only">Back</span>
+                    </button>
+                    <h2 class="font-bold text-xl" data-i18n="mental.header">Mental Health Support</h2>
+                </div>
+
+                <div class="bg-purple-50 border border-purple-200 rounded-2xl p-5">
+                    <h3 class="font-bold text-purple-900 mb-2" data-i18n="mental.crisis">Crisis Support</h3>
+                    <p class="text-sm text-purple-800 mb-4" data-i18n="mental.crisis.desc">If you are in immediate danger or having thoughts of harming yourself:</p>
+                    <a href="tel:1199" class="block w-full bg-purple-600 text-white text-center py-3 rounded-xl font-bold shadow-lg active:scale-95 transition-transform mb-2">
+                        <span data-i18n="mental.call">Call Emergency Counselor</span>
+                    </a>
+                    <p class="text-xs text-purple-600 text-center" data-i18n="mental.free">Free, confidential, 24/7</p>
+                </div>
+
+                <div class="grid grid-cols-1 gap-3">
+                    <button onclick="startGrounding()" class="bg-white p-4 rounded-xl border border-slate-200 text-left hover:border-primary-500 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-teal-50 rounded-lg flex items-center justify-center">
+                                <i data-feather="wind" class="w-5 h-5 text-teal-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-slate-900" data-i18n="exercise.breathing">Breathing Exercise</h4>
+                                <p class="text-xs text-slate-500" data-i18n="exercise.breathing.desc">Calm down in 2 minutes</p>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button onclick="showGroundingExercise()" class="bg-white p-4 rounded-xl border border-slate-200 text-left hover:border-primary-500 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
+                                <i data-feather="anchor" class="w-5 h-5 text-blue-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-slate-900" data-i18n="exercise.grounding">5-4-3-2-1 Grounding</h4>
+                                <p class="text-xs text-slate-500" data-i18n="exercise.grounding.desc">Return to the present</p>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <app-nav></app-nav>
+        
+        <!-- Emergency Floating Action Button (visible on all pages) -->
+        <emergency-sos></emergency-sos>
+        
+    </div>
+
+    <!-- Web Components -->
+    <script src="components/offline-indicator.js"></script>
+    <script src="components/safety-shield.js"></script>
+    <script src="components/language-selector.js"></script>
+    <script src="components/app-nav.js"></script>
+    <script src="components/emergency-sos.js"></script>
+    <script src="components/resource-card.js"></script>
+    
+    <!-- Main App Logic -->
+    <script src="script.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.feather && typeof window.feather.replace === 'function') {
+                feather.replace();
+            }
+        });
+    </script>
+</body>
+</html>
+<!-- ...existing code... --
